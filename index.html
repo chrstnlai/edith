@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Happy Birthday</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+      <p class="kicker" id="kicker"></p>
+      <h1 id="overlay-title"></h1>
+      <p class="dedication" id="dedication"></p>
+      <button type="button" class="enter" id="enter"></button>
+      <p class="signature" id="signature"></p>
+    </div>
+
+    <main class="room" id="room">
+      <figure class="snapshot">
+        <img class="snapshot-photo" src="images/edith.jpg" alt="Edith laughing on a picnic blanket in the grass" />
+        <img class="snapshot-tape" src="images/tape.png" alt="" />
+      </figure>
+
+      <section class="stage" aria-live="polite">
+        <p class="now-index" id="now-index"></p>
+        <h2 class="now-title" id="now-title"></h2>
+        <p class="now-note" id="now-note"></p>
+        <div class="frame" id="frame"></div>
+      </section>
+
+      <ol class="list" id="list"></ol>
+    </main>
+
+    <script src="playlist.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
