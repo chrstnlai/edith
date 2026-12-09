@@ -3,7 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Happy Birthday</title>
+    <title>Happy Birthday Edith</title>
+    <link rel="icon" href="favicon.png" type="image/png" />
+    <meta property="og:title" content="Happy Birthday Edith" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://happybirthdayedith.com/" />
+    <meta property="og:image" content="https://happybirthdayedith.com/images/edith.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="655" />
+    <meta property="og:image:height" content="583" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Happy Birthday Edith" />
+    <meta name="twitter:image" content="https://happybirthdayedith.com/images/edith.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -14,24 +25,33 @@
   </head>
   <body>
     <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+      <span class="overlay-close" aria-hidden="true">×</span>
       <p class="kicker" id="kicker"></p>
       <h1 id="overlay-title"></h1>
       <p class="dedication" id="dedication"></p>
       <button type="button" class="enter" id="enter"></button>
       <p class="signature" id="signature"></p>
+      <img class="overlay-photo" src="images/edith.png" alt="Edith laughing on a picnic blanket" />
+      <img class="overlay-photo overlay-photo-right" src="images/together.png" alt="Close-up of Edith and Christine" />
     </div>
 
     <main class="room" id="room">
-      <figure class="snapshot">
-        <img class="snapshot-photo" src="images/edith.jpg" alt="Edith laughing on a picnic blanket in the grass" />
-        <img class="snapshot-tape" src="images/tape.png" alt="" />
-      </figure>
-
+      <img class="corner-photo" src="images/edith-corner.png" alt="Edith holding a slice of pizza" />
       <section class="stage" aria-live="polite">
         <p class="now-index" id="now-index"></p>
         <h2 class="now-title" id="now-title"></h2>
         <p class="now-note" id="now-note"></p>
         <div class="frame" id="frame"></div>
+        <div class="transport">
+          <button type="button" id="back" aria-label="Previous song">back</button>
+          <button type="button" id="pause" aria-label="Pause">pause</button>
+          <button type="button" id="next" aria-label="Next song">next</button>
+        </div>
+        <label class="seek">
+          <span class="seek-time" id="seek-time">0:00</span>
+          <input type="range" id="seek" min="0" max="0" value="0" step="0.1" aria-label="Position in song" disabled />
+          <span class="seek-time" id="seek-duration">0:00</span>
+        </label>
       </section>
 
       <ol class="list" id="list"></ol>

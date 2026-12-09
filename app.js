@@ -5,6 +5,13 @@ const frame = document.getElementById("frame");
 const nowIndex = document.getElementById("now-index");
 const nowTitle = document.getElementById("now-title");
 const nowNote = document.getElementById("now-note");
+const back = document.getElementById("back");
+const pause = document.getElementById("pause");
+const next = document.getElementById("next");
+const seek = document.getElementById("seek");
+const seekTime = document.getElementById("seek-time");
+const seekDuration = document.getElementById("seek-duration");
+let seeking = false;
 
 document.getElementById("kicker").textContent = SITE.kicker || "";
 const overlayTitle = document.getElementById("overlay-title");
@@ -60,11 +67,14 @@ function showTrack(index, play = true) {
 
   const buttons = list.querySelectorAll(".track");
   buttons.forEach((button, i) => {
-    if (i === index) button.setAttribute("aria-current", "true");
-    else button.removeAttribute("aria-current");
+    if (i === index) {
+      button.setAttribute("aria-current", "true");
+      button.scrollIntoView({ block: "nearest" });
+    } else button.removeAttribute("aria-current");
   });
 
   frame.replaceChildren();
+  syncTransport();
   const src = (track.video || "").trim();
   if (!src || !play) return;
 
@@ -81,11 +91,76 @@ function showTrack(index, play = true) {
 
   const video = document.createElement("video");
   video.src = src;
-  video.controls = true;
+  video.controls = false;
   video.autoplay = true;
   video.playsInline = true;
   video.setAttribute("aria-label", track.title);
+  video.addEventListener("play", syncTransport);
+  video.addEventListener("pause", syncTransport);
+  video.addEventListener("ended", () => {
+    if (current < PLAYLIST.length - 1) showTrack(current + 1);
+    else syncTransport();
+  });
+  video.addEventListener("click", togglePlay);
+  video.addEventListener("timeupdate", syncSeek);
+  video.addEventListener("loadedmetadata", syncSeek);
+  video.addEventListener("durationchange", syncSeek);
   frame.append(video);
+  syncTransport();
+}
+
+function currentVideo() {
+  return frame.querySelector("video");
+}
+
+function togglePlay() {
+  const video = currentVideo();
+  if (!video) return;
+  if (video.paused) video.play();
+  else video.pause();
+}
+
+function syncTransport() {
+  back.disabled = current <= 0;
+  next.disabled = current >= PLAYLIST.length - 1;
+  const video = currentVideo();
+  if (!video) {
+    pause.disabled = true;
+    pause.textContent = "pause";
+    pause.setAttribute("aria-label", "Pause");
+    syncSeek();
+    return;
+  }
+  pause.disabled = false;
+  const playing = !video.paused;
+  pause.textContent = playing ? "pause" : "play";
+  pause.setAttribute("aria-label", playing ? "Pause" : "Play");
+  syncSeek();
+}
+
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+  const total = Math.floor(seconds);
+  const minutes = Math.floor(total / 60);
+  const remainder = String(total % 60).padStart(2, "0");
+  return `${minutes}:${remainder}`;
+}
+
+function syncSeek() {
+  const video = currentVideo();
+  if (!video || !Number.isFinite(video.duration)) {
+    seek.disabled = true;
+    seek.max = 0;
+    seek.value = 0;
+    seekTime.textContent = "0:00";
+    seekDuration.textContent = "0:00";
+    return;
+  }
+  seek.disabled = false;
+  seek.max = video.duration;
+  if (!seeking) seek.value = video.currentTime;
+  seekTime.textContent = formatTime(seeking ? Number(seek.value) : video.currentTime);
+  seekDuration.textContent = formatTime(video.duration);
 }
 
 PLAYLIST.forEach((track, index) => {
@@ -128,6 +203,33 @@ PLAYLIST.forEach((track, index) => {
 
 showTrack(0, false);
 
+back.addEventListener("click", () => {
+  if (current > 0) showTrack(current - 1);
+});
+
+pause.addEventListener("click", togglePlay);
+
+next.addEventListener("click", () => {
+  if (current < PLAYLIST.length - 1) showTrack(current + 1);
+});
+
+seek.addEventListener("pointerdown", () => {
+  seeking = true;
+});
+
+seek.addEventListener("input", () => {
+  const video = currentVideo();
+  if (!video) return;
+  seeking = true;
+  video.currentTime = Number(seek.value);
+  seekTime.textContent = formatTime(Number(seek.value));
+});
+
+seek.addEventListener("change", () => {
+  seeking = false;
+  syncSeek();
+});
+
 function openPlaylist() {
   overlay.classList.add("is-gone");
   overlay.inert = true;
@@ -147,11 +249,18 @@ document.addEventListener("keydown", (event) => {
     return;
   }
 
-  if (event.key === "ArrowDown") {
+  if (event.key === " " || event.code === "Space") {
+    if (event.repeat) return;
     event.preventDefault();
-    showTrack(Math.min(PLAYLIST.length - 1, current + 1));
-  } else if (event.key === "ArrowUp") {
+    togglePlay();
+    return;
+  }
+
+  if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
     event.preventDefault();
-    showTrack(Math.max(0, current - 1));
+    if (current > 0) showTrack(current - 1);
+  } else if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+    event.preventDefault();
+    if (current < PLAYLIST.length - 1) showTrack(current + 1);
   }
 });
