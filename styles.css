@@ -253,6 +253,23 @@ body:not(.covered) .corner-photo {
   cursor: pointer;
 }
 
+.loading {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--fg);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+
+.loading[hidden] {
+  display: none;
+}
+
 .transport {
   display: flex;
   justify-content: center;

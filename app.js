@@ -2,6 +2,7 @@ const overlay = document.getElementById("overlay");
 const enter = document.getElementById("enter");
 const list = document.getElementById("list");
 const frame = document.getElementById("frame");
+const loading = document.getElementById("loading");
 const nowIndex = document.getElementById("now-index");
 const nowTitle = document.getElementById("now-title");
 const nowNote = document.getElementById("now-note");
@@ -11,6 +12,38 @@ const next = document.getElementById("next");
 const seek = document.getElementById("seek");
 const seekTime = document.getElementById("seek-time");
 const seekDuration = document.getElementById("seek-duration");
+const cornerPhoto = document.querySelector(".corner-photo");
+const cornerDefault = {
+  src: "images/edith-corner.png",
+  alt: "Edith holding a slice of pizza",
+};
+const cornerHeart = {
+  src: "images/my-heart.png",
+  alt: "Edith and Christine hugging",
+};
+const cornerDnm = {
+  src: "images/dnm.png",
+  alt: "Edith smiling beside a bass",
+};
+const cornerIWant = {
+  src: "images/i-want.png",
+  alt: "Edith in a cream puffer jacket and fuzzy hat",
+};
+const cornerLookingUp = {
+  src: "images/looking-up.png",
+  alt: "Edith in a red Equest sweatshirt looking up",
+};
+const cornerCandy = {
+  src: "images/candy.png",
+  alt: "Edith eating dessert with a yellow spoon",
+};
+const cornerByTitle = {
+  "My Heart Will Go On": cornerHeart,
+  DNM: cornerDnm,
+  "I Want": cornerIWant,
+  "Are You Looking Up": cornerLookingUp,
+  Candy: cornerCandy,
+};
 let seeking = false;
 
 document.getElementById("kicker").textContent = SITE.kicker || "";
@@ -32,7 +65,7 @@ creditName.className = "signature-name";
 creditName.textContent = SITE.creditName;
 signature.append(credit, creditName);
 enter.textContent = SITE.enter;
-document.title = SITE.title;
+document.title = "mk.geedith";
 document.body.classList.add("covered");
 
 let current = 0;
@@ -64,6 +97,9 @@ function showTrack(index, play = true) {
   nowTitle.textContent = track.title;
   nowNote.textContent = track.note || "";
   nowNote.hidden = !track.note;
+  const corner = cornerByTitle[track.title] || cornerDefault;
+  cornerPhoto.src = corner.src;
+  cornerPhoto.alt = corner.alt;
 
   const buttons = list.querySelectorAll(".track");
   buttons.forEach((button, i) => {
@@ -73,10 +109,12 @@ function showTrack(index, play = true) {
     } else button.removeAttribute("aria-current");
   });
 
-  frame.replaceChildren();
+  frame.querySelectorAll("video, iframe").forEach((el) => el.remove());
+  setLoading(false);
   syncTransport();
   const src = (track.video || "").trim();
   if (!src || !play) return;
+  setLoading(true);
 
   const id = youtubeId(src);
   if (id) {
@@ -90,13 +128,16 @@ function showTrack(index, play = true) {
   }
 
   const video = document.createElement("video");
-  video.src = src;
   video.controls = false;
   video.autoplay = true;
   video.playsInline = true;
   video.setAttribute("aria-label", track.title);
   video.addEventListener("play", syncTransport);
   video.addEventListener("pause", syncTransport);
+  video.addEventListener("waiting", () => setLoading(true));
+  video.addEventListener("playing", () => setLoading(false));
+  video.addEventListener("canplay", () => setLoading(false));
+  video.addEventListener("error", () => setLoading(false));
   video.addEventListener("ended", () => {
     if (current < PLAYLIST.length - 1) showTrack(current + 1);
     else syncTransport();
@@ -105,12 +146,18 @@ function showTrack(index, play = true) {
   video.addEventListener("timeupdate", syncSeek);
   video.addEventListener("loadedmetadata", syncSeek);
   video.addEventListener("durationchange", syncSeek);
+  video.src = src;
   frame.append(video);
+  if (video.readyState >= 3) setLoading(false);
   syncTransport();
 }
 
 function currentVideo() {
   return frame.querySelector("video");
+}
+
+function setLoading(on) {
+  loading.hidden = !on;
 }
 
 function togglePlay() {
@@ -234,8 +281,7 @@ function openPlaylist() {
   overlay.classList.add("is-gone");
   overlay.inert = true;
   document.body.classList.remove("covered");
-  const first = list.querySelector(".track");
-  if (first) first.focus();
+  showTrack(0);
 }
 
 overlay.addEventListener("click", openPlaylist);

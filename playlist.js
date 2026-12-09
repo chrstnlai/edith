@@ -26,5 +26,5 @@ const PLAYLIST = [
   { title: "Breakthespell", video: "videos/breakthespell.mp4" },
   { title: "Are You Looking Up", video: "videos/are-you-looking-up.mp4" },
   { title: "Alesis", video: "videos/alesis.mp4" },
-  { title: "Rose", video: "videos/rose15.mp4" },
+  { title: "My Heart Will Go On", video: "videos/rose15.mp4" },
 ];
